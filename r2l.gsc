@@ -36,6 +36,7 @@ init()
     flag_wait("initial_blackscreen_passed");
     thread gauntlet_r2l_watcher();
     thread open_doors();
+    thread timer();
 }
 
 forever()
@@ -51,11 +52,11 @@ r2l_spawn(origin, angles, mode)
 {
     if (isplayer(self))
     {
-        invokebuiltin("spawn", SPAWN_POINT, angles, mode);
+        self invokebuiltin("spawn", SPAWN_POINT, angles, mode);
     }
     else
     {
-        invokebuiltin("spawn", origin, angles, mode);
+        self invokebuiltin("spawn", origin, angles, mode);
     }
 }
 
@@ -76,7 +77,7 @@ welcome_prints()
     while (true)
     {
         wait 0.75;
-        self iprintln("B2^1R2L PRACTICE ^7V^11");
+        self iprintln("B2^1R2L PRACTICE ^7V^12");
         wait 0.75;
         self iprintln("Source: ^1github.com/B2ORG/T6-R2L");
 
@@ -185,9 +186,15 @@ r2l_player_out_of_playable_area_monitor()
     {
         self._b2_last_deathbarrier_tick = gettime();
         self._failing_r2l = false;
+        if (!flag_exists("initial_blackscreen_passed") || !flag("initial_blackscreen_passed"))
+        {
+            wait get_player_out_of_playable_area_monitor_wait_time();
+            continue;
+        }
+
         if (self.sessionstate == "spectator")
         {
-            wait get_player_out_of_playable_area_monitor_wait_time() ;
+            wait get_player_out_of_playable_area_monitor_wait_time();
             continue;
         }
 
@@ -264,4 +271,16 @@ open_doors()
         door notify("trigger", gethostplayer(), true);
         wait 0.05;
     }
+}
+
+timer()
+{
+    level endon("end_game");
+    timer_hud = createserverfontstring("default" , 1.6);
+    timer_hud setpoint("LEFT", "TOPRIGHT", 0, 0);
+    timer_hud.alpha = 1;
+    timer_hud.color = (1, 1, 1);
+
+    wait 0.05;
+    timer_hud settenthstimerup(0.05);
 }
